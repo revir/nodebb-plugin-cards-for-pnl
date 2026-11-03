@@ -1,7 +1,13 @@
 @use "sass:math";
 
-$cards-avatar-size: 50px;
-$cards-cover-height: 100px;
+$cards-avatar-size: 56px;
+$cards-cover-height: 88px;
+$cards-width: 300px;
+
+.popover:has(.profile-card) {
+  --bs-popover-max-width: #{$cards-width};
+  width: $cards-width;
+}
 
 .profile-card-cover-container {
   height: $cards-cover-height;
@@ -14,14 +20,13 @@ $cards-cover-height: 100px;
   top: 0;
   right: 0;
   left: auto;
-  margin-bottom: 1em;
   background-size: cover;
   background-repeat: no-repeat;
   background-origin: content-box;
 
   .card-fab {
     position: absolute;
-    right: 15px;
+    right: 12px;
     bottom: -15px;
 
     .dropdown-toggle {
@@ -36,94 +41,165 @@ $cards-cover-height: 100px;
   left: 50%;
   bottom: math.div(-$cards-avatar-size, 2);
   margin-left: math.div(-$cards-avatar-size, 2);
-  border: 2px solid white;
+  border: 3px solid var(--bs-popover-bg, var(--bs-body-bg));
   border-radius: 50%;
+  line-height: 0;
 }
 
 .profile-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: math.div($cards-avatar-size, 2) + 6px;
+  text-align: center;
+
+  .profile-card-identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+
   .fullname {
-    text-align: center;
-    font-size: 20px;
-    color: #777;
-    font-weight: 300;
-    margin-bottom: 6px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--bs-body-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 
   .username {
-    text-transform: uppercase;
-    text-align: center;
-    margin-top: 0;
-    font-size: 12px;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+  }
+
+  .profile-card-badges {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .aboutme {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--bs-secondary-color);
+    overflow-wrap: anywhere;
+  }
+
+  // a label column and a value column, the values wrap under themselves
+  .user-languages {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 10px;
+    margin: 0;
+    padding: 10px 0;
+    border-top: 1px solid var(--bs-border-color);
+    border-bottom: 1px solid var(--bs-border-color);
+    text-align: left;
+    font-size: 0.8125rem;
+
+    dt {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      line-height: 1.6rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--bs-secondary-color);
+    }
+
+    dd {
+      min-width: 0;
+      margin: 0;
+      line-height: 1.6rem;
+      color: var(--bs-body-color);
+    }
+
+    // the comma stays with its language, so a wrapped line never starts with one
+    .language {
+      white-space: nowrap;
+
+      &:not(:last-child)::after {
+        content: ",";
+        margin-right: 0.35em;
+        color: var(--bs-secondary-color);
+      }
+    }
   }
 
   .account-stats {
-    text-align: center;
-    font-size: 20px;
-    line-height: 16px;
-    margin-top: 15px;
-    margin-bottom: -30px;
+    display: flex;
+    justify-content: space-around;
 
     .stat {
-      display: inline-block;
-      min-width: 55px;
-      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .human-readable-number {
+      font-size: 1rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--bs-body-color);
     }
 
     .stat-label {
-      font-size: 9px;
-      font-weight: 100;
+      font-size: 0.625rem;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: #777;
+      color: var(--bs-secondary-color);
     }
   }
 
   .profile-meta {
-    font-size: 10px;
-    color: #777;
-    margin-top: 15px;
-    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2px 12px;
+    font-size: 0.75rem;
+    color: var(--bs-secondary-color);
 
-    strong {
-      color: #333;
+    // benchpress can't test the four fields together in the template
+    &:not(:has(> span)) {
+      display: none;
+    }
+
+    > span {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .profile-card-actions {
+    display: flex;
+    gap: 8px;
+
+    .btn {
+      flex: 1 1 0;
+    }
+
+    .hide {
+      display: none;
     }
   }
 }
 
 .popover {
   z-index: 1000000;
-}
-
-.profile-card-info {
-  .user-languages {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.35rem;
-    margin-left: auto;
-    margin-right: auto;
-    margin-top: 24px;
-    width: max-content;
-    max-width: 100%;
-  }
-
-  .language-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .language-label {
-    font-weight: 500;
-    text-align: right;
-    min-width: 68px; // Fixed width for labels
-  }
-
-  .language-badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.1rem;
-    .badge {
-      margin-right: 0.25rem; // Space between badges
-    }
-  }
 }

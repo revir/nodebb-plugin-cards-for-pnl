@@ -1,9 +1,9 @@
 <div class="profile-card" data-username="{username}" data-uid="{uid}">
-    <div class="profile-card-cover-container mb-2">
+    <div class="profile-card-cover-container">
         <div class="profile-card-cover rounded-top" style="background-image: url({cover:url}); background-position: {cover:position};">
             <div class="profile-card-avatar">
                 <a href="{config.relative_path}/user/{userslug}">
-                    {{buildAvatar(@value, "50px", true)}}
+                    {{buildAvatar(@value, "56px", true)}}
                 </a>
             </div>
             <div class="dropdown card-fab">
@@ -41,22 +41,39 @@
     </div>
 
     <div class="profile-card-info">
-        <h1 class="fullname">{{{ if fullname }}}{fullname}{{{ else }}}{username}{{{ end }}}</h1>
-
-        <div class="text-center mb-2">
-            {{{ if !isSelf }}}
-            <a component="account/follow" href="#" class="btn btn-success btn-sm {{{ if isFollowing }}}hide{{{ end }}}">{{tx("user:follow")}}</a>
-            <a component="account/unfollow" href="#" class="btn btn-warning btn-sm {{{ if !isFollowing }}}hide{{{ end }}}">{{tx("user:unfollow")}}</a>
-            {{{ if !config.disableChat }}}
-            <a component="account/chat" href="#" class="btn btn-primary btn-sm">{{tx("user:chat")}}</a>
+        <!-- who: the name, and the group badge as the card's only coloured pill -->
+        <div class="profile-card-identity">
+            <a class="fullname" href="{config.relative_path}/user/{userslug}">{{{ if fullname }}}{fullname}{{{ else }}}{username}{{{ end }}}</a>
+            {{{ if fullname }}}
+            <div class="username">@{username}</div>
             {{{ end }}}
+            {{{ if selectedGroup.length }}}
+            <div class="profile-card-badges">
+                {{{ each selectedGroup }}}
+                {{{ if ./slug }}}
+                <!-- IMPORT partials/groups/badge.tpl -->
+                {{{ end }}}
+                {{{ end }}}
+            </div>
             {{{ end }}}
         </div>
 
         {{{ if aboutme }}}
-        <div class="line-clamp-6 text-center">
-            <span class="aboutme">{aboutme}</span>
-        </div>
+        <p class="aboutme">{aboutme}</p>
+        {{{ end }}}
+
+        <!-- plain text rather than pills, so they don't compete with the badge -->
+        {{{ if (fluentLanguages.length || learningLanguages.length) }}}
+        <dl class="user-languages">
+            {{{ if fluentLanguages.length }}}
+            <dt>{{tx("pnlpal:fluent-languages")}}</dt>
+            <dd>{{{ each fluentLanguages }}}<span class="language">{@value}</span>{{{ end }}}</dd>
+            {{{ end }}}
+            {{{ if learningLanguages.length }}}
+            <dt>{{tx("pnlpal:learning-languages")}}</dt>
+            <dd>{{{ each learningLanguages }}}<span class="language">{@value}</span>{{{ end }}}</dd>
+            {{{ end }}}
+        </dl>
         {{{ end }}}
 
         <div class="account-stats">
@@ -76,62 +93,34 @@
             </div>
         </div>
 
-        <div class="user-languages">
-            {{{ if learningLanguages }}}
-            <div class="language-row">
-                <span class="language-label">{{tx("pnlpal:learning-languages")}}:</span>
-                <span class="language-badges">
-                    {{{ each learningLanguages }}}
-                    <span class="badge bg-primary">{@value}</span>
-                    {{{ end }}}
-                </span>
-            </div>
-            {{{ end }}}
-
-            {{{ if fluentLanguages }}}
-            <div class="language-row">
-                <span class="language-label">{{tx("pnlpal:fluent-languages")}}:</span>
-                <span class="language-badges">
-                    {{{ each fluentLanguages }}}
-                    <span class="badge bg-success">{@value}</span>
-                    {{{ end }}}
-                </span>
-            </div>
-            {{{ end }}}
-        </div>
-
-        <div class="text-center profile-meta d-flex flex-column gap-1">
-            {{{ if email }}}
-            <div>
-                <i class="fa fa-envelope-open-o" aria-hidden="true"></i>
-                <strong><i class="fa fa-eye-slash {emailClass}" title="{{tx("user:email-hidden")}}"></i> {email}</strong>
-            </div>
+        <div class="profile-meta">
+            {{{ if location }}}
+            <span><i class="fa fa-fw fa-location-dot" aria-hidden="true"></i> {location}</span>
             {{{ end }}}
 
             {{{ if websiteName }}}
-            <div>
-                <i class="fa fa-edge" aria-hidden="true"></i>
-                <strong><a href="{websiteLink}" target="_blank" rel="nofollow">{websiteName}</a></strong>
-            </div>
+            <span><i class="fa fa-fw fa-link" aria-hidden="true"></i> <a href="{websiteLink}" target="_blank" rel="nofollow">{websiteName}</a></span>
             {{{ end }}}
 
-            {{{ if location }}}
-            <div>
-                <i class="fa fa-location-arrow" aria-hidden="true"></i>
-                <strong>{location}</strong>
-            </div>
+            {{{ if email }}}
+            <span><i class="fa fa-fw fa-envelope" aria-hidden="true"></i> {email} <i class="fa fa-eye-slash {emailClass}" title="{{tx("user:email-hidden")}}"></i></span>
             {{{ end }}}
 
             {{{ if isAdmin }}}
-            <div>
-                <span>{{tx("user:joined")}}</span>
-                <span class="timeago" title="{joindateISO}"></span>
-            </div>
-            <div>
-                <span>{{tx("user:lastonline")}}</span>
-                <span class="timeago" title="{lastonlineISO}"></span>
-            </div>
+            <span>{{tx("user:joined")}} <span class="timeago" title="{joindateISO}"></span></span>
+            <span>{{tx("user:lastonline")}} <span class="timeago" title="{lastonlineISO}"></span></span>
             {{{ end }}}
         </div>
+
+        <!-- chat leads: practising together is what people come here for -->
+        {{{ if !isSelf }}}
+        <div class="profile-card-actions">
+            {{{ if !config.disableChat }}}
+            <a component="account/chat" href="#" class="btn btn-primary btn-sm"><i class="fa fa-fw fa-comment"></i> {{tx("user:chat")}}</a>
+            {{{ end }}}
+            <a component="account/follow" href="#" class="btn btn-outline-secondary btn-sm {{{ if isFollowing }}}hide{{{ end }}}">{{tx("user:follow")}}</a>
+            <a component="account/unfollow" href="#" class="btn btn-outline-secondary btn-sm {{{ if !isFollowing }}}hide{{{ end }}}">{{tx("user:unfollow")}}</a>
+        </div>
+        {{{ end }}}
     </div>
 </div>
