@@ -121,25 +121,23 @@
 						// Bind chat button
 						cardHTML
 							.find('[component="account/chat"]')
-							.on("click", function () {
-								socket.emit(
-									"modules.chats.hasPrivateChat",
-									result.uid,
-									async function (err, roomId) {
-										if (err) {
-											require(["alerts"], function (alerts) {
-												alerts.error(err.message);
-											});
-										}
-										const chat = await app.require("chat");
-										if (roomId) {
-											chat.openChat(roomId);
-										} else {
-											chat.newChat(result.uid);
-										}
-									},
-								);
-								return false;
+							.on("click", async function (e) {
+								e.preventDefault();
+								e.stopPropagation();
+								try {
+									const [api, chat] = await app.require(["api", "chat"]);
+									const { roomId } = await api.get(
+										`/users/${encodeURIComponent(result.uid)}/chat`,
+									);
+									if (roomId) {
+										chat.openChat(roomId);
+									} else {
+										chat.newChat(result.uid);
+									}
+								} catch (err) {
+									const alerts = await app.require("alerts");
+									alerts.error(err.message || err);
+								}
 							});
 						// Bind follow and unfollow
 						cardHTML
