@@ -67,11 +67,11 @@
         <dl class="user-languages">
             {{{ if fluentLanguages.length }}}
             <dt>{{tx("pnlpal:fluent-languages")}}</dt>
-            <dd>{{{ each fluentLanguages }}}<span class="language">{@value}</span>{{{ end }}}</dd>
+            <dd>{{{ each fluentLanguages }}}<span class="language">{./flag} {./name}</span>{{{ end }}}</dd>
             {{{ end }}}
             {{{ if learningLanguages.length }}}
             <dt>{{tx("pnlpal:learning-languages")}}</dt>
-            <dd>{{{ each learningLanguages }}}<span class="language">{@value}</span>{{{ end }}}</dd>
+            <dd>{{{ each learningLanguages }}}<span class="language">{./flag} {./name}</span>{{{ end }}}</dd>
             {{{ end }}}
         </dl>
         {{{ end }}}
