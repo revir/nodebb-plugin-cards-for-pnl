@@ -107,6 +107,9 @@
             {{{ end }}}
 
             {{{ if isAdmin }}}
+            {{{ if proStatus }}}
+            <span class="pro-status pro-status-{proStatus}" title="{{{ if proSource }}}{proSource}{{{ end }}}"><i class="fa fa-fw fa-crown" aria-hidden="true"></i> Pro: {proStatus}</span>
+            {{{ end }}}
             <span>{{tx("user:joined")}} <span class="timeago" title="{joindateISO}"></span></span>
             <span>{{tx("user:lastonline")}} <span class="timeago" title="{lastonlineISO}"></span></span>
             {{{ end }}}

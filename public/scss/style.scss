@@ -184,6 +184,11 @@ $cards-width: 300px;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+
+    .pro-status-active {
+      color: var(--bs-warning-text-emphasis);
+      font-weight: 600;
+    }
   }
 
   .profile-card-actions {
